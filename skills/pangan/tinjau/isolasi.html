@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isolasi suara</title>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=IBM+Plex+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&display=swap");
+:root{--bg:#15110F;--kartu:#1E1917;--tinta:#F3EDE4;--abu:#8E847A;--garis:#2A2420;--emas:#E8A94A;--merah:#D7333B}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tinta);font:15px/1.5 "DM Sans",system-ui,sans-serif;padding:24px 16px;-webkit-font-smoothing:antialiased}
+main{max-width:720px;margin:0 auto}h1{font:italic 400 30px/1.2 "Instrument Serif",Georgia,serif;margin:0 0 6px}p.sub{color:var(--abu);margin:0 0 20px;font-size:14px}
+.kartu{background:var(--kartu);border:1px solid var(--garis);border-radius:10px;padding:16px;margin-bottom:14px}
+.kartu h2{font:500 12px/1.4 "IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--emas);margin:0 0 4px}.kartu p{margin:0 0 10px;color:var(--abu);font-size:13px}
+audio{width:100%}
+.alat{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 18px}
+button{font:inherit;font-size:13px;padding:8px 14px;border-radius:999px;border:1px solid var(--garis);background:transparent;color:#C9BFB3;cursor:pointer;transition:border-color 120ms ease}
+button:hover{border-color:var(--abu)}
+button.aktif{border-color:var(--emas);color:var(--emas)}
+#putar{background:var(--tinta);color:var(--bg);border-color:var(--tinta);font-weight:600}
+code{font:13px "IBM Plex Mono",monospace;color:var(--emas)}
+</style>
+</head>
+<body>
+<main>
+<h1>Voice Isolation: <span id="proyek">—</span></h1>
+<p class="sub">Narasi lewat rantai suara lengkap (EQ → kompresor → −14 LUFS), tanpa dan dengan isolasi. Tombol A/B memindah dengar di posisi yang sama.</p>
+<div class="alat">
+ <button id="putar">▶ Putar</button>
+ <button id="bA" class="aktif">A · tanpa isolasi</button>
+ <button id="bB">B · isolasi <span class="p">75</span>%</button>
+</div>
+<div class="kartu"><h2>A · tanpa isolasi</h2><p>Bawaan /pangan.</p><audio id="a" controls preload="auto"></audio></div>
+<div class="kartu"><h2>B · isolasi <span class="p">75</span>%</h2><p>DeepFilterNet, <span class="p">75</span>% hasil isolasi + <span class="q">25</span>% suara asli, sejajar waktu.</p><audio id="b" controls preload="auto"></audio></div>
+<p class="sub">Pakai B untuk video ini: tulis <code>"isolasi": <span class="p">75</span></code> (atau <code>true</code>) di rencana, lalu jalankan <code>siapkan.py</code> lagi.</p>
+</main>
+<script>
+const A=document.getElementById('a'),B=document.getElementById('b'),bA=document.getElementById('bA'),bB=document.getElementById('bB');
+let aktif='a';
+function pilih(x){const dari=aktif==='a'?A:B,ke=x==='a'?A:B;aktif=x;bA.classList.toggle('aktif',x==='a');bB.classList.toggle('aktif',x==='b');
+ if(dari!==ke){ke.currentTime=dari.currentTime;if(!dari.paused){dari.pause();ke.play();}}}
+bA.onclick=()=>pilih('a');bB.onclick=()=>pilih('b');
+document.getElementById('putar').onclick=()=>{const x=aktif==='a'?A:B;x.paused?x.play():x.pause();};
+A.onplay=()=>{if(!B.paused)B.pause();};B.onplay=()=>{if(!A.paused)A.pause();};
+fetch('isolasi.json?ts='+Date.now()).then(r=>r.json()).then(d=>{
+ document.getElementById('proyek').textContent=d.proyek||'—';
+ document.querySelectorAll('.p').forEach(e=>e.textContent=d.persen);document.querySelectorAll('.q').forEach(e=>e.textContent=100-d.persen);
+ A.src=d.tanpa;B.src=d.dengan;
+});
+</script>
+</body>
+</html>

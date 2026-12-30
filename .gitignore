@@ -1,0 +1,4 @@
+.DS_Store
+pasang.log
+__pycache__/
+node_modules/

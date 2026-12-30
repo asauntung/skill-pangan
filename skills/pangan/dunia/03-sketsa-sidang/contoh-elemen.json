@@ -1,0 +1,10 @@
+{
+ "majelis": {"hapus_lingkaran": [0.506, 0.212, 0.098]},
+ "garuda": {},
+ "saksi": {"siluet": [0.1409, 0.0683, 0.3774, 0.9078]},
+ "jaksa": {"siluet": [0.4245, 0.2800, 0.3447, 0.7200]},
+ "telepon": {"siluet": [0.5714, 0.3749, 0.2146, 0.6251]},
+ "amplop": {"aksen": "amplop"},
+ "tolak": {"aksen": "amplop"},
+ "mikrofon": {}
+}

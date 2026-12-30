@@ -1,0 +1,146 @@
+<!doctype html><meta charset=utf-8>
+<style>html,body{margin:0;background:#f3efe6;overflow:hidden}canvas{display:block}</style>
+<canvas id=c></canvas>
+<script>
+// DUNIA 09 "LEMBAR HITUNG" (mesin). Adegan = adegan.js di folder kerja proyek (--data): DUR, ASET, ST[], POS, CUT.
+// DUNIA "LEMBAR HITUNG" — kertas kerja penghitung: foto asli, uang = bundel yang dihitung (1 bundel = USD10.000),
+// garis yang tumbuh lalu putus. window.render(t) deterministik (waktu dari luar).
+const q = new URLSearchParams(location.search), VW = +q.get('w') || 540, VH = +q.get('h') || 960, S = VW / 1080;
+const cv = document.getElementById('c'); cv.width = VW; cv.height = VH; const g = cv.getContext('2d');
+const INK = '#1e2126', ABU = '#6f7175', MR = '#D54038', KN = '#F7C714', KERTAS = '#f3efe6', PUTIH = '#fdfcf9', HIJ = '#3f7559';
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const P = (t, t0, d) => cl((t - t0) / d);
+const Q = x => x < .5 ? 8 * x * x * x * x : 1 - Math.pow(-2 * x + 2, 4) / 2;
+const E = (t, t0, d) => Q(P(t, t0, d));
+const SO = x => 1 - Math.pow(1 - x, 3);
+const lerp = (a, b, p) => a + (b - a) * p;
+const rnd = i => { const v = Math.sin(i * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
+const ribu = n => Math.round(n).toLocaleString('id-ID');
+
+function T(s, x, y, o = {}) {
+  if ((o.a ?? 1) <= 0) return 0;
+  g.save(); g.globalAlpha *= o.a ?? 1; g.font = `${o.it ? 'italic ' : ''}${o.w || 600} ${o.px || 30}px ${o.fam || 'PJS'}`;
+  g.fillStyle = o.c || INK; g.textAlign = o.al || 'left'; g.textBaseline = 'alphabetic'; g.letterSpacing = (o.ls || 0) + 'px';
+  g.fillText(s, x, y); const w = g.measureText(s).width; g.restore(); return w;
+}
+const lebar = (s, o = {}) => { g.save(); g.font = `${o.w || 600} ${o.px || 30}px ${o.fam || 'PJS'}`; g.letterSpacing = (o.ls || 0) + 'px'; const w = g.measureText(s).width; g.restore(); return w; };
+const ketik = (s, p) => s.slice(0, Math.round(s.length * cl(p)));
+// angka berlebar tetap (tidak bergoyang saat menghitung)
+function mono(s, x, y, px, o = {}) {
+  const cw = px * .64, tw = px * .3; let xx = x;
+  g.save(); g.globalAlpha *= o.a ?? 1; g.font = `${o.w || 800} ${px}px PJS`; g.fillStyle = o.c || INK; g.textAlign = 'center';
+  for (const ch of s) { const w = (ch === '.' || ch === ',') ? tw : cw; g.fillText(ch, xx + w / 2, y); xx += w; }
+  g.restore(); return xx - x;
+}
+function kop(s, p) {
+  if (p <= 0) return; g.save(); g.globalAlpha *= p; g.fillStyle = MR; g.fillRect(70, 152, 16, 16); g.restore();
+  T(ketik(s, p * 1.4), 100, 168, { px: 21, w: 800, ls: 2.4, a: p });
+  g.save(); g.globalAlpha *= p * .5; g.fillStyle = INK; g.fillRect(70, 190, 700 * p, 2); g.restore();
+}
+function foto(im, x, y, w, h, p, o = {}) {
+  if (p <= 0) return; const e = SO(cl(p));
+  g.save(); g.globalAlpha *= cl(p * 2.4) * (o.a ?? 1); g.translate(0, (1 - e) * 34);
+  g.shadowColor = 'rgba(46,34,18,.30)'; g.shadowBlur = 24 * S; g.shadowOffsetY = 9 * S;
+  g.fillStyle = PUTIH; g.fillRect(x - 9, y - 9, w + 18, h + 18); g.shadowColor = 'transparent';
+  const ir = im.width / im.height, r = w / h; let sw, sh, sx, sy;
+  if (ir > r) { sh = im.height; sw = sh * r; sx = (im.width - sw) * (o.fx ?? .5); sy = 0; } else { sw = im.width; sh = sw / r; sx = 0; sy = (im.height - sh) * (o.fy ?? .3); }
+  g.drawImage(im, sx, sy, sw, sh, x, y, w, h);
+  if (o.il) { g.fillStyle = 'rgba(18,20,24,.62)'; g.fillRect(x + 12, y + h - 44, 118, 32); T('Ilustrasi', x + 24, y + h - 21, { px: 20, w: 600, c: '#fff' }); }
+  if (o.tag) { const tw = lebar(o.tag, { px: 19, w: 800, ls: 1.5 }); g.fillStyle = INK; g.fillRect(x + 12, y + 12, tw + 26, 34); T(o.tag, x + 25, y + 36, { px: 19, w: 800, ls: 1.5, c: '#fff' }); }
+  if (o.kr) T(o.kr, x + w, y + h + 34, { px: 17, w: 500, c: ABU, al: 'right' });
+  g.restore();
+}
+// orang: foto asli + nama di bawahnya
+function orang(im, x, y, w, p, nama, o = {}) {
+  const h = o.h || Math.round(w * 1.25);
+  foto(im, x, y, w, h, p, o);
+  const py = y + h + (o.kr ? 34 : 0);
+  if (nama) T(nama, x + (o.tengah ? w / 2 : -6), py + (o.npx || 34) + 16, { px: o.npx || 34, w: 800, a: cl(p * 2 - .6) * (o.a ?? 1), al: o.tengah ? 'center' : 'left' });
+  if (o.peran) T(o.peran, x + (o.tengah ? w / 2 : -6), py + (o.npx || 34) + 52, { px: 24, w: 500, c: ABU, a: cl(p * 2 - .8) * (o.a ?? 1), al: o.tengah ? 'center' : 'left' });
+}
+function bd(x, y, w, h, st = 0, a = 1) {   // bundel uang: 0 biasa, 1 merah (dipakai), 2 kosong (hanya garis putus)
+  if (a <= 0) return; g.save(); g.globalAlpha *= a;
+  if (st === 2) { g.setLineDash([6, 4]); g.strokeStyle = '#63666b'; g.lineWidth = 2; g.strokeRect(x + .8, y + .8, w - 1.6, h - 1.6); g.restore(); return; }
+  g.fillStyle = st === 1 ? MR : '#e7eee4'; g.fillRect(x, y, w, h);
+  g.fillStyle = st === 1 ? '#9f2a25' : HIJ; g.fillRect(x + w * .36, y, w * .28, h);
+  g.strokeStyle = st === 1 ? '#8a221e' : '#2b4d3d'; g.lineWidth = 1.2; g.strokeRect(x + .6, y + .6, w - 1.2, h - 1.2); g.restore();
+}
+// n bundel terbang dari sumber ke petaknya; mengembalikan jumlah yang sudah mendarat
+function alir(t, n, t0, t1, src, slot, o) {
+  const fl = o.fl || .5, dt = (t1 - t0 - fl) / Math.max(1, n - 1); let c = 0;
+  for (let i = 0; i < n; i++) {
+    const p = P(t, t0 + i * dt, fl); if (p <= 0) continue;
+    const [sx, sy] = src(i), [dx, dy] = slot(i), e = Q(p);
+    bd(lerp(sx, dx, e), lerp(sy, dy, e) - Math.sin(Math.PI * e) * (o.busur ?? 34), o.w, o.h, o.st ? o.st(i) : 0, cl(p * 4) * (o.hilang ? 1 - cl((p - .8) * 5) : 1));
+    if (p >= 1) c++;
+  } return c;
+}
+function garis(x1, y1, x2, y2, p, o = {}) {
+  if (p <= 0) return; const x = lerp(x1, x2, p), y = lerp(y1, y2, p);
+  g.save(); g.globalAlpha *= o.a ?? 1; g.strokeStyle = o.c || INK; g.lineWidth = o.lw || 4; g.lineCap = 'round'; if (o.dash) g.setLineDash(o.dash);
+  g.beginPath(); g.moveTo(x1, y1); g.lineTo(x, y); g.stroke(); g.setLineDash([]);
+  if (o.kepala !== false) { const an = Math.atan2(y2 - y1, x2 - x1), k = o.k || 17; g.beginPath(); g.moveTo(x - k * Math.cos(an - .45), y - k * Math.sin(an - .45)); g.lineTo(x, y); g.lineTo(x - k * Math.cos(an + .45), y - k * Math.sin(an + .45)); g.stroke(); }
+  g.restore();
+}
+function silang(x, y, r, p, lw) {
+  if (p <= 0) return; g.save(); g.strokeStyle = MR; g.lineWidth = lw || 8; g.lineCap = 'round'; const a = cl(p * 2), b = cl(p * 2 - 1);
+  g.beginPath(); g.moveTo(x - r, y - r); g.lineTo(x - r + 2 * r * a, y - r + 2 * r * a); if (b > 0) { g.moveTo(x + r, y - r); g.lineTo(x + r - 2 * r * b, y - r + 2 * r * b); } g.stroke(); g.restore();
+}
+function lembar(x, y, w, h, p) {
+  if (p <= 0) return; g.save(); g.globalAlpha *= cl(p * 2); g.translate(0, (1 - SO(p)) * 60);
+  g.shadowColor = 'rgba(46,34,18,.26)'; g.shadowBlur = 26 * S; g.shadowOffsetY = 10 * S; g.fillStyle = PUTIH; g.fillRect(x, y, w, h); g.shadowColor = 'transparent';
+  g.fillStyle = 'rgba(213,64,56,.55)'; g.fillRect(x + 22, y, 2, h); g.restore();
+}
+function kotakPutus(x, y, w, h, a = 1) { g.save(); g.globalAlpha *= a; g.setLineDash([10, 8]); g.strokeStyle = '#8d8f93'; g.lineWidth = 2.5; g.strokeRect(x, y, w, h); g.restore(); }
+function label(s, x, y, p, o = {}) {   // tanda berlatar (kuning merek / merah)
+  if (p <= 0) return; const px = o.px || 22, w = lebar(s, { px, w: 800, ls: 1.5 }) + 30, h = px + 22;
+  g.save(); g.globalAlpha *= cl(p * 3); g.translate(0, (1 - SO(p)) * 14); g.fillStyle = o.bg || KN; g.fillRect(x, y, w, h); g.restore();
+  T(s, x + 15, y + h - 13 + (1 - SO(p)) * 14, { px, w: 800, ls: 1.5, c: o.c || INK, a: cl(p * 3) });
+}
+function pihk(x, y, p, n = 3) {   // penyelenggara haji khusus (kantor biro)
+  if (p <= 0) return; g.save(); g.globalAlpha *= cl(p * 2); g.translate(0, (1 - SO(p)) * 24);
+  for (let i = 0; i < n; i++) {
+    const bx = x + i * 110; g.fillStyle = PUTIH; g.fillRect(bx, y, 92, 104); g.strokeStyle = INK; g.lineWidth = 3; g.strokeRect(bx, y, 92, 104);
+    g.fillStyle = INK; for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) g.fillRect(bx + 14 + c * 24, y + 16 + r * 26, 14, 16);
+    g.fillRect(bx + 36, y + 74, 20, 30);
+  }
+  g.restore();
+  T('penyelenggara haji khusus', x + n * 110 - 18, y - 16, { px: 23, w: 600, c: ABU, al: 'right', a: cl(p * 2) });
+}
+function kutip(s, x, y, px, p, o = {}) { T(ketik(s, p), x, y, { px, w: 400, fam: 'ISerif', it: false, c: o.c || INK }); }
+
+// ---------- bahan ----------
+const IM = {}, KLIP = {}, ST = [];
+const muat = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('gagal muat ' + src)); i.src = src; });
+</script>
+<script src="adegan.js"></script>
+<script>
+// ---------- kamera: satu lembar besar, pindah bagian pada gagasan baru ----------
+function kamera(t) {
+  let i = 0; while (i < CUT.length && t >= CUT[i] - .5) i++;
+  if (i === 0) return POS[0];
+  const p = E(t, CUT[i - 1] - .5, .95); return [lerp(POS[i - 1][0], POS[i][0], p), lerp(POS[i - 1][1], POS[i][1], p)];
+}
+function kertas(cx, cy) {
+  g.fillStyle = KERTAS; g.fillRect(0, 0, 1080, 1920);
+  g.fillStyle = 'rgba(54,78,112,.075)';
+  for (let x = Math.ceil(cx / 60) * 60; x < cx + 1080; x += 60) g.fillRect(x - cx, 0, x % 300 === 0 ? 2 : 1, 1920);
+  for (let y = Math.ceil(cy / 60) * 60; y < cy + 1920; y += 60) g.fillRect(0, y - cy, 1080, y % 300 === 0 ? 2 : 1);
+}
+window.render = t => {
+  g.setTransform(S, 0, 0, S, 0, 0);
+  const [cx, cy] = kamera(t); kertas(cx, cy);
+  for (let i = 0; i < ST.length; i++) {
+    const dx = POS[i][0] - cx, dy = POS[i][1] - cy; if (Math.abs(dx) >= 1080 || Math.abs(dy) >= 1920) continue;
+    g.save(); g.translate(dx, dy + 110); ST[i](t); g.restore();
+  }
+};
+(async () => {
+  window.DUR = DUR;
+  const hf = [['PJS', 'PlusJakartaSans-Medium.ttf', 500], ['PJS', 'PlusJakartaSans-SemiBold.ttf', 600], ['PJS', 'PlusJakartaSans-Bold.ttf', 700], ['PJS', 'PlusJakartaSans-ExtraBold.ttf', 800], ['ISerif', 'InstrumentSerif-Italic.ttf', 400]];
+  for (const [fam, f, w] of hf) { const ff = new FontFace(fam, `url(/huruf/${f})`, { weight: String(w) }); document.fonts.add(await ff.load()); }
+  for (const n of ASET.gambar) IM[n] = await muat(`img/${n}.jpg`);
+  for (const [d, n] of Object.entries(ASET.klip || {})) KLIP[d] = await Promise.all(Array.from({ length: n }, (_, i) => muat(`${d}/f_${String(i + 1).padStart(3, '0')}.jpg`)));
+  window.render(0); window.READY = true;
+})();
+</script>

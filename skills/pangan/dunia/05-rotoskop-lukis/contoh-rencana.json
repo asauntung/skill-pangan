@@ -1,0 +1,246 @@
+{
+ "dari": 110.3,
+ "sampai": 147.3,
+ "shot": [
+  {
+   "nama": "tandatangan",
+   "klip": "<proyek>/_bin/envato/rotoskop/tandatangan.mp4",
+   "t": 110.3,
+   "mulai": 1.4,
+   "dur": 8.6,
+   "x": 0.5,
+   "latar": "diam",
+   "k": 8,
+   "bunyi": [
+    [
+     "pena",
+     2.3,
+     2.4
+    ],
+    [
+     "map",
+     6.9,
+     0.8
+    ]
+   ]
+  },
+  {
+   "nama": "jemaah",
+   "klip": "<proyek>/_bin/envato/rotoskop/jemaah.mp4",
+   "t": 118.9,
+   "mulai": 0.5,
+   "dur": 3.0,
+   "x": 0.5,
+   "latar": "gerak",
+   "k": 8
+  },
+  {
+   "nama": "umumkan",
+   "klip": "<proyek>/_bin/envato/rotoskop/umumkan.mp4",
+   "t": 121.9,
+   "mulai": 0.8,
+   "dur": 3.5,
+   "x": 0.47,
+   "latar": "diam",
+   "k": 8
+  },
+  {
+   "nama": "amplop",
+   "klip": "<proyek>/_bin/envato/rotoskop/amplop.mp4",
+   "t": 125.4,
+   "mulai": 0.0,
+   "dur": 3.9,
+   "x": 0.47,
+   "latar": "diam",
+   "k": 7,
+   "aksen": {
+    "xy": [
+     0.3,
+     0.6
+    ],
+    "t": 0.0,
+    "kulit": [
+     0.3,
+     0.6
+    ],
+    "kulit_t": 1.6,
+    "rasio": 1.0,
+    "poli": [
+     [
+      0.0,
+      [
+       [
+        0,
+        0.47
+       ],
+       [
+        1,
+        0.5
+       ],
+       [
+        1,
+        0.66
+       ],
+       [
+        0,
+        0.72
+       ]
+      ]
+     ],
+     [
+      0.8,
+      [
+       [
+        0,
+        0.2
+       ],
+       [
+        1,
+        0.18
+       ],
+       [
+        1,
+        0.44
+       ],
+       [
+        0,
+        0.48
+       ]
+      ]
+     ],
+     [
+      1.6,
+      [
+       [
+        0.42,
+        0.33
+       ],
+       [
+        1,
+        0.33
+       ],
+       [
+        1,
+        0.6
+       ],
+       [
+        0.42,
+        0.55
+       ]
+      ]
+     ],
+     [
+      2.2,
+      [
+       [
+        0.33,
+        0.33
+       ],
+       [
+        1,
+        0.33
+       ],
+       [
+        1,
+        0.64
+       ],
+       [
+        0.33,
+        0.57
+       ]
+      ]
+     ],
+     [
+      2.9,
+      [
+       [
+        0.3,
+        0.28
+       ],
+       [
+        1,
+        0.28
+       ],
+       [
+        1,
+        0.7
+       ],
+       [
+        0.3,
+        0.7
+       ]
+      ]
+     ],
+     [
+      3.4,
+      [
+       [
+        0.75,
+        0.28
+       ],
+       [
+        1,
+        0.28
+       ],
+       [
+        1,
+        0.5
+       ],
+       [
+        0.75,
+        0.5
+       ]
+      ]
+     ]
+    ]
+   },
+   "zoom": 1.6,
+   "y": 0.15,
+   "bunyi": [
+    [
+     "geser",
+     1.4,
+     1.2
+    ]
+   ]
+  },
+  {
+   "nama": "buka-amplop",
+   "klip": "<proyek>/_bin/envato/rotoskop/buka-amplop.mp4",
+   "t": 129.3,
+   "mulai": 2.0,
+   "dur": 6.7,
+   "x": 0.5,
+   "latar": "gerak",
+   "k": 7,
+   "bunyi": [
+    [
+     "kertas",
+     0.8,
+     2.0
+    ]
+   ]
+  },
+  {
+   "nama": "telepon",
+   "klip": "<proyek>/_bin/envato/rotoskop/telepon.mp4",
+   "t": 136.0,
+   "mulai": 5.5,
+   "dur": 6.5,
+   "x": 0.52,
+   "latar": "gerak",
+   "k": 8
+  },
+  {
+   "nama": "koridor",
+   "klip": "<proyek>/_bin/envato/rotoskop/koridor.mp4",
+   "t": 142.5,
+   "mulai": 2.0,
+   "dur": 4.8,
+   "x": 0.5,
+   "latar": "gerak",
+   "k": 8
+  }
+ ],
+ "belok": 142.64
+}

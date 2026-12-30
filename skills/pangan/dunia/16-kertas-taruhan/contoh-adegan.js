@@ -1,0 +1,38 @@
+// Contoh adegan: pertanyaan dan dua jawabannya: karung, panel merah, ya, tidak, utuh.
+// Bahan di _bin/gerak/aset/: karung.png, dirham2-perak.png. Kertas, alas, dan butir film diambil otomatis dari _gerak/tekstur/.
+mulai({dari:53.45,sampai:70.5,logoOp:.8},()=>{
+ window.MUSIK={f:'<folder lagu>/<berkas>.wav',db:-19};
+ const rn=i=>{const v=Math.sin(i*127.1+311.7)*43758.5453;return v-Math.floor(v)};const besar={b:800,ls:-.06},keci={b:700,ls:-.04,px:58};
+ const by='drop-shadow(18px 30px 22px rgba(30,32,44,.42))';
+ latar('kertas-remuk.jpg');el({css:{inset:'0',width:'1080px',height:'1920px',backgroundImage:'linear-gradient(rgba(40,69,147,.22) 2px,transparent 2px),linear-gradient(90deg,rgba(40,69,147,.22) 2px,transparent 2px)',backgroundSize:'108px 108px',backgroundPosition:'0 48px'}});
+ const kam=el({w:1080,h:1920});tl.fromTo(kam,{scale:1.03},{scale:1,duration:DUR,ease:'none'},0);
+ const tS=W('Setiap',55.6),tT=W('tunjangan,',56.6),tB=W('beliau',57.3),tP=W('"Apakah',59.4),tH=W('harta',60.4),tK=W('Kalau',62.6),tY=W('ya,',63.9),tZ=W('zakat',64.4),tD=W('diambil',65.2),tN=W('Kalau',66.7),tTd=W('tidak,',67.8),tTj=W('tunjangannya',68.4),tU=W('utuh.',69.8);
+ // teks masuk mendatar dari ukuran raksasa kabur ke tempatnya
+ const raih=(e,t,o={})=>tl.fromTo(e,{scale:o.s||4.2,x:o.x??900,y:o.y??-260,filter:'blur(22px)',opacity:.0},{scale:1,x:0,y:0,filter:'blur(0px)',opacity:1,duration:o.d||.5,ease:'expo.out'},t);
+ const blok=(o,...b)=>{const e=el({p:o.p||kam,w:1080,h:1920,css:{transformOrigin:o.o||'540px 700px',zIndex:o.z||3}});b.forEach(([s,q])=>teks(s,{p:e,...q}));return e};
+ // 1 karung tunjangan
+ const s1=el({p:kam,w:1080,h:1920});const f1=gb('karung.png',{p:s1,cx:60,cy:1640,h:980,imgcss:{filter:'blur(9px) brightness(.8) '+by}}),f2=gb('dirham2-perak.png',{p:s1,cx:1010,cy:330,w:430,imgcss:{filter:'blur(8px) brightness(.85) '+by}});tl.set(f1,{rotation:-18},0);tl.fromTo(f1,{x:-90,y:60},{x:20,y:0,duration:tB,ease:'power1.out'},0);tl.fromTo(f2,{x:120,rotation:0},{x:-10,rotation:40,duration:tB,ease:'power1.out'},0);
+ const kr=el({p:s1,w:1080,h:1920});const kri=gb('karung.png',{p:kr,cx:600,cy:1130,h:720,imgcss:{filter:by}});tl.fromTo(kr,{x:1250,y:-260,rotation:14,filter:'blur(14px)'},{x:0,y:0,rotation:0,filter:'blur(0px)',duration:.62,ease:'expo.out'},tS-.12);tl.to(kri,{scaleY:.955,scaleX:1.03,transformOrigin:'50% 100%',duration:.09},tS+.24).to(kri,{scaleY:1,scaleX:1,duration:.4},tS+.33);bunyi('wus',tS-.15,{dur:.6,db:-19});bunyi('koin',tS+.25,{db:-15});
+ const a1=blok({},['Khalifah Abu Bakar',{x:108,y:500,...keci,kira:53.6}],['punya cara lain.',{x:102,y:566,px:112,...besar,kira:54.6}]);raih(a1,-.02,{s:1.35,x:120,y:0,d:.6});tutup(a1,tS-.14,{d:.14});
+ const a2=blok({},['Setiap membagikan',{x:108,y:500,...keci,kira:55.6}],['tunjangan,',{x:102,y:562,px:150,...besar,kira:56.6}]);tutup(a2,tB-.12,{d:.12});
+ // 2 panel merah penuh: pertanyaan, dirham tergantung di benang
+ const M=el({w:1080,h:1920,css:{background:`radial-gradient(ellipse 90% 70% at 50% 45%,#dc1c34,${WARNA.merah} 45%,#a10c1d)`}});tl.fromTo(M,{autoAlpha:0},{autoAlpha:1,duration:.12,ease:'none'},tB-.16);tl.to(M,{autoAlpha:0,duration:.16},tK-.2);bunyi('debum',tB-.1,{db:-15});
+ const bn=svg('<path id="bng" d="M860 -40 C 1010 220 120 300 300 620 C 420 830 900 720 760 1120 C 650 1430 260 1330 420 1980" fill="none" stroke="#f6ecd8" stroke-width="7"/>',{p:M});tl.fromTo('#bng',{drawSVG:'0%'},{drawSVG:'100%',duration:1.7,ease:'power2.inOut'},tB);
+ const b1=blok({p:M,o:'200px 860px'},['beliau bertanya',{x:104,y:800,px:112,...besar,c:'#fff',t:[tB-.05,W('bertanya',57.8)]}],['kepada penerimanya,',{x:108,y:936,...keci,c:'#fff',kira:58.3}]);raih(b1,tB-.1,{s:3.4,x:700,y:-100,d:.62});tutup(b1,tP-.14,{d:.14});
+ const gd=el({p:M,w:1080,h:1920,css:{transformOrigin:'540px -40px'}});svg('<path d="M540 -40 V430" stroke="#f6ecd8" stroke-width="5"/>',{p:gd});const dk=gb('dirham2-perak.png',{p:gd,cx:540,cy:600,w:400,imgcss:{filter:'drop-shadow(26px 40px 26px rgba(70,0,10,.5))'}});tl.fromTo(gd,{y:-900},{y:0,duration:.6,ease:'expo.out'},tP-.12);tl.fromTo(gd,{rotation:9},{rotation:0,duration:2.8,ease:'elastic.out(1.1,.42)'},tP-.1);bunyi('koin',tP,{db:-21});
+ blok({p:M},['“Apakah kamu punya',{x:540,y:950,...keci,c:'#fff',al:'tengah',t:[tP,W('kamu',59.8),W('punya',60.1)]}],['harta',{x:540,y:1010,px:220,...besar,c:WARNA.kuning2,al:'tengah',kira:60.4,gaya:'besar'}],['yang sudah wajib',{x:540,y:1262,...keci,c:'#fff',al:'tengah',kira:60.8}],['kamu zakati?”',{x:540,y:1328,px:104,...besar,c:'#fff',al:'tengah',t:[W('kamu',61.6),W('zakati?"',61.9)]}]);
+ // 3 harta dan zakatnya (tanpa sosok: kisah sahabat dibawa bendanya)
+ const s3=el({p:kam,w:1080,h:1920});tampil(s3,tK-.2);tampil(s1,0,tK-.2);
+ const mt=el({p:s3,x:60,y:760,w:760,h:760,css:{borderRadius:'50%',background:`radial-gradient(circle,${WARNA.kuning2},${WARNA.kuning} 60%,rgba(248,199,21,0) 71%)`}});tl.fromTo(mt,{scale:0,opacity:0,y:300},{scale:1.1,opacity:1,y:0,duration:.6,ease:'expo.out'},tY-.12);bunyi('naik',tY-.12,{dur:.5,db:-20});
+ const k3=el({p:s3,w:1080,h:1920,css:{transformOrigin:'440px 1560px'}});const k3i=gb('karung.png',{p:k3,cx:440,cy:1190,h:760,imgcss:{filter:by}});tl.fromTo(k3,{x:-1000,rotation:-10,filter:'blur(14px)'},{x:0,rotation:0,filter:'blur(0px)',duration:.6,ease:'expo.out'},tK-.18);bunyi('wus',tK-.2,{dur:.5,db:-20});bunyi('koin',tK+.2,{db:-20});tl.to(k3i,{scaleY:1.05,scaleX:.98,transformOrigin:'50% 100%',duration:.1},tY-.02).to(k3i,{scaleY:1,scaleX:1,duration:.4},tY+.08);
+ const c1=blok({p:s3},['Kalau orang itu menjawab',{x:108,y:250,...keci,kira:62.6}],['ya,',{x:100,y:310,px:240,...besar,kira:63.9,gaya:'besar'}]);tutup(c1,tZ-.1,{d:.14});
+ const lg=el({p:s3,x:690,y:1330,w:350,h:350});svg(`<circle cx="175" cy="175" r="162" fill="none" stroke="${WARNA.biru}" stroke-width="13" stroke-dasharray="44 30" stroke-linecap="round"/>`,{p:lg,w:350,h:350});tl.fromTo(lg,{scale:0},{scale:1,duration:.4,ease:'expo.out'},tZ-.05);tl.to(lg,{rotation:150,duration:5,ease:'none'},tZ);
+ const kz=[];for(let i=0;i<7;i++){const a=i*2.4,r=i?70:0;const x=865+Math.cos(a)*r,y=1505+Math.sin(a)*r;const e=gb('dirham2-perak.png',{p:s3,cx:x,cy:y,w:112,imgcss:{filter:'drop-shadow(8px 12px 8px rgba(30,32,44,.45))'}});const t=tD-.25+i*.11;tl.set(e,{autoAlpha:0},0);tl.set(e,{autoAlpha:1},t);tl.fromTo(e,{x:440-x,y:860-y},{x:0,duration:.6,ease:'power1.inOut'},t);tl.to(e,{keyframes:[{y:860-y-170,duration:.2,ease:'power2.out'},{y:0,duration:.4,ease:'power2.in'}],rotation:rn(i)*300},t);bunyi('ketuk',t+.55,{db:-24});kz.push(e)}bunyi('koin',tD+.2,{db:-17});
+ const c2=blok({p:s3},['zakat hartanya',{x:104,y:272,px:112,...besar,kira:64.4}],['diambil dari tunjangan itu.',{x:108,y:404,...keci,kira:65.2}]);tutup(c2,tN-.12,{d:.14});
+ // 4 tidak: cahaya padam, lingkaran pergi, karung utuh diserahkan ke arah penonton
+ tl.to(mt,{scale:0,opacity:0,duration:.35,ease:'power3.in'},tN-.15);tl.to([lg,...kz],{x:620,opacity:0,duration:.4,ease:'power3.in'},tN-.2);
+ const c3=blok({p:s3},['Kalau ia menjawab',{x:108,y:250,...keci,kira:66.7}],['tidak,',{x:100,y:310,px:240,...besar,kira:67.8,gaya:'besar'}]);tutup(c3,tTj-.1,{d:.14});
+ tl.to(k3,{x:100,y:70,scale:1.36,duration:.85,ease:'power3.inOut'},tTj-.02);bunyi('gesek',tTj,{dur:.8,db:-17});bunyi('koin',tTj+.72,{db:-14});
+ blok({p:s3,z:6},['tunjangannya diserahkan',{x:540,y:250,...keci,al:'tengah',kira:68.4}]);const ut=el({p:s3,x:0,y:310,w:1080,html:'utuh.',css:{textAlign:'center',font:'800 300px/1 PJS',letterSpacing:'-.07em',color:WARNA.biru,textShadow:'0 26px 40px rgba(20,24,46,.3)',zIndex:7}});raih(ut,tU-.14,{s:3.6,x:0,y:-500,d:.5});bunyi('debum',tU-.02,{db:-14});
+ kam.style.zIndex=0;const vv=vinyet(.6,'34,36,50',36);P.insertBefore(vv,M);butir(.16,12);
+});

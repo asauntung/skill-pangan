@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: Tangan; src: url(/huruf/Caveat-SemiBold.ttf); }
+html, body { margin: 0; background: #ebe6dc; overflow: hidden; } canvas { display: block; }
+</style>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js" } }</script>
+</head><body>
+<script type="module">
+// DUNIA SKETSA SIDANG /pangan: satu lembar kertas sketsa; setiap kalimat menggoreskan gambarnya (foto stok Envato → garis tinta,
+// informative-drawings) tepat pada kata kerjanya; garis tumbuh dari ujungnya (urutan geodesik), kamera turun pelan di atas kertas.
+// Waktu dari luar: window.render(tKlip). Ruang desain: lebar 1080, y ke bawah.
+import * as THREE from 'three';
+const Q = new URLSearchParams(location.search), W = +(Q.get('w') || 1080), H = +(Q.get('h') || 1920);
+const AD = await (await fetch('adegan.json')).json();
+await document.fonts.load('60px Tangan');
+const hex = h => new THREE.Vector3(parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255);   // sRGB mentah untuk shader
+const KERTAS = hex('#ebe6dc'), TINTA = hex('#25221e'), AKSEN = hex('#b3302a');
+const ren = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); ren.setPixelRatio(1); ren.setSize(W, H);
+ren.setClearColor(new THREE.Color().setRGB(KERTAS.x, KERTAS.y, KERTAS.z, THREE.SRGBColorSpace), 1); document.body.appendChild(ren.domElement);
+const scene = new THREE.Scene();
+const S = W / 1080, VH = 1920;                                     // tinggi pandang desain
+const cam = new THREE.OrthographicCamera(0, 1080, 0, -VH, -10, 10);   // y desain ke bawah → y dunia negatif
+const sm = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
+const ease = x => x < 0.5 ? 8 * x ** 4 : 1 - (-2 * x + 2) ** 4 / 2;
+const lerp = (a, b, u) => a + (b - a) * u;
+
+// ---------- tekstur kertas (butir halus, deterministik) ----------
+{ const c = document.createElement('canvas'); c.width = 512; c.height = 512; const g = c.getContext('2d'); const d = g.createImageData(512, 512);
+  let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < d.data.length; i += 4) { const v = 235 + (r() - 0.5) * 14; d.data[i] = v; d.data[i + 1] = v - 4; d.data[i + 2] = v - 12; d.data[i + 3] = 255; }
+  g.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1080 / 512, 7000 / 512);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1080, 7000), new THREE.MeshBasicMaterial({ map: t })); m.position.set(540, -3500, -5); scene.add(m); }
+
+// ---------- elemen sketsa: shader goresan ----------
+const loader = new THREE.TextureLoader();
+const EL = [];
+for (const e of AD.el) {
+  const tex = await loader.loadAsync(`tex/${e.tex}.png`); tex.colorSpace = THREE.NoColorSpace; tex.anisotropy = 8;
+  const mat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false,
+    uniforms: { uT: { value: tex }, uP: { value: 0 }, uIsi: { value: 0 }, uGelap: { value: e.gelap }, uCermin: { value: e.cermin },
+                uAndaian: { value: e.andaian }, uKertas: { value: KERTAS }, uTinta: { value: TINTA }, uAksen: { value: AKSEN }, uCuci: { value: 0 } },
+    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `uniform sampler2D uT; uniform float uP, uIsi, uGelap, uCermin, uAndaian, uCuci; uniform vec3 uKertas, uTinta, uAksen; varying vec2 vUv;
+      void main(){ vec2 uv = vec2(uCermin > 0.5 ? 1.0 - vUv.x : vUv.x, vUv.y); vec4 c = texture2D(uT, uv);
+        float ink = c.r, rank = c.g * 255.0 / 250.0, acc = c.b, isi = c.a;
+        float tampak = rank <= 1.0 ? clamp((uP * 1.04 - rank) / 0.04, 0.0, 1.0) : 0.0;      // ujung goresan lembut
+        float a = clamp(ink * uGelap, 0.0, 1.0) * tampak;
+        if (uAndaian > 0.5) a *= 0.55 + 0.45 * step(0.5, fract((uv.x + uv.y) * 90.0));      // andaian: tinta lebih tipis, terputus
+        vec3 warna = mix(uTinta, uAksen, step(0.5, acc) * 0.9);
+        float cuci = step(0.5, acc) * uCuci * 0.17;                                          // sapuan merah tipis pada benda kunci
+        float alfa = max(max(a, isi * uIsi), cuci);
+        vec3 dasar = mix(uKertas, uAksen, cuci / max(alfa, 1e-3));
+        gl_FragColor = vec4(mix(dasar, warna, a / max(alfa, 1e-3)), alfa); }`,
+  });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(e.w, e.h), mat); m.position.set(e.x + e.w / 2, -(e.y + e.h / 2), EL.length * 0.01); scene.add(m);
+  EL.push({ e, mat });
+}
+// ---------- keterangan tulisan tangan (terungkap kiri→kanan seperti ditulis) ----------
+const KET = AD.ket.map((k, i) => {
+  const c = document.createElement('canvas'); c.width = 900; c.height = 150; const g = c.getContext('2d');
+  g.fillStyle = k.aksen ? '#b3302a' : '#25221e'; g.font = '64px Tangan'; g.fillText(k.teks, 6, 64);
+  if (k.sub) { g.globalAlpha = 0.8; g.font = '42px Tangan'; g.fillText(k.sub, 6, 122); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uT: { value: t }, uP: { value: 0 } },
+    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `uniform sampler2D uT; uniform float uP; varying vec2 vUv; void main(){ vec4 c = texture2D(uT, vUv);
+      float baris = vUv.y > 0.5 ? smoothstep(uP * 1.15 - 0.03, uP * 1.15, vUv.x) : smoothstep(uP * 1.15 - 0.6 - 0.03, uP * 1.15 - 0.6, vUv.x);
+      gl_FragColor = vec4(c.rgb, c.a * (1.0 - baris)); }` });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(600, 100), mat); m.position.set(k.x + 300, -(k.y + 50), 1 + i * 0.01); scene.add(m);
+  return { k, mat };
+});
+// ---------- goresan tangan: panah & coret ✕ (garis tebal bertekstur pensil) ----------
+function jalurMesh(titik, tebal, warna) {
+  const pts = titik.map(([x, y]) => new THREE.Vector3(x, -y, 2));
+  const geo = new THREE.BufferGeometry(); const P = [], U = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1], d = b.clone().sub(a).normalize(), n = new THREE.Vector3(-d.y, d.x, 0).multiplyScalar(tebal / 2);
+    const u0 = i / (pts.length - 1), u1 = (i + 1) / (pts.length - 1);
+    for (const [p, u] of [[a.clone().add(n), u0], [a.clone().sub(n), u0], [b.clone().add(n), u1], [a.clone().sub(n), u0], [b.clone().sub(n), u1], [b.clone().add(n), u1]]) { P.push(p.x, p.y, p.z); U.push(u); }
+  }
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('u', new THREE.Float32BufferAttribute(U, 1));
+  const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uP: { value: 0 }, uW: { value: hex(warna) } },
+    vertexShader: `attribute float u; varying float vU; void main(){ vU = u; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `uniform float uP; uniform vec3 uW; varying float vU; void main(){ if (vU > uP) discard; gl_FragColor = vec4(uW, 0.92); }` });
+  const m = new THREE.Mesh(geo, mat); scene.add(m); return mat;
+}
+const GARIS = AD.garis.map(gd => {
+  const mats = [];
+  if (gd.jenis === 'panah') {
+    const [a, b] = [gd.dari, gd.ke], n = 24, pts = [];
+    for (let i = 0; i <= n; i++) { const u = i / n; pts.push([lerp(a[0], b[0], u), lerp(a[1], b[1], u) - Math.sin(Math.PI * u) * 40]); }
+    mats.push(jalurMesh(pts, 5, '#b3302a'));
+    const ang = Math.atan2(b[1] - pts[n - 2][1], b[0] - pts[n - 2][0]);
+    mats.push(jalurMesh([[b[0] - 26 * Math.cos(ang - 0.5), b[1] - 26 * Math.sin(ang - 0.5)], b, [b[0] - 26 * Math.cos(ang + 0.5), b[1] - 26 * Math.sin(ang + 0.5)]], 5, '#b3302a'));
+  } else {
+    const [cx, cy] = gd.pusat, r = gd.r;
+    const goyang = (k) => Array.from({ length: 16 }, (_, i) => { const u = i / 15; return [lerp(cx - r * k, cx + r * k, u), lerp(cy - r * 0.7, cy + r * 0.7, u) + Math.sin(u * 9 + k) * 4]; });
+    mats.push(jalurMesh(goyang(1), 11, '#b3302a'));
+    mats.push(jalurMesh(goyang(-1).map(([x, y]) => [x, y]), 11, '#b3302a'));
+  }
+  return { gd, mats };
+});
+
+window.render = (tk) => {
+  const t = AD.dari + tk;
+  for (const { e, mat } of EL) {
+    mat.uniforms.uP.value = ease(sm(e.t0, e.t0 + e.dur, t)) * (t >= e.t0 ? 1 : 0);
+    mat.uniforms.uIsi.value = sm(e.t0 + e.dur * 0.45, e.t0 + e.dur * 0.95, t);   // kertas sosok menutup garis di belakangnya sesudah garisnya tumbuh
+    mat.uniforms.uCuci.value = sm(e.t0 + e.dur * 0.7, e.t0 + e.dur + 0.4, t);
+  }
+  for (const { k, mat } of KET) mat.uniforms.uP.value = sm(k.t0, k.t0 + (k.sub ? 1.6 : 0.8), t) * (t >= k.t0 ? 1 : 0);
+  for (const { gd, mats } of GARIS) {
+    if (gd.jenis === 'panah') { mats[0].uniforms.uP.value = sm(gd.t0, gd.t0 + gd.dur, t); mats[1].uniforms.uP.value = sm(gd.t0 + gd.dur, gd.t0 + gd.dur + 0.2, t); }
+    else { mats[0].uniforms.uP.value = sm(gd.t0, gd.t0 + gd.dur * 0.5, t); mats[1].uniforms.uP.value = sm(gd.t0 + gd.dur * 0.5, gd.t0 + gd.dur, t); }
+  }
+  // kamera: interpolasi halus pusat-y (Hermite lewat titik kunci)
+  const K = AD.kam; let i = 0; while (i < K.length - 2 && K[i + 1][0] < t) i++;
+  const u = Math.min(1, Math.max(0, (t - K[i][0]) / (K[i + 1][0] - K[i][0]))), uu = u * u * (3 - 2 * u);
+  const cy = lerp(K[i][1], K[i + 1][1], uu);
+  cam.top = -(cy - VH * 0.40); cam.bottom = cam.top - VH; cam.updateProjectionMatrix();
+  ren.render(scene, cam); return true;
+};
+window.DUR = AD.sampai - AD.dari; window.render(0); window.READY = true;
+</script></body></html>
